@@ -1,0 +1,497 @@
+{
+  "name": "placement-drive",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "placement_drive",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -720,
+        -368
+      ],
+      "id": "7b46c0e3-8b59-413a-a4f8-411cbcd9a44b",
+      "name": "Webhook",
+      "webhookId": "f77979dd-43f3-425a-a744-2c0c117debf5"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.email }}",
+        "subject": "={{ $('Webhook').item.json.body.subject }}",
+        "emailType": "text",
+        "message": "=Dear Students,\n\nFinal Placement Drive by {{ $('Webhook').item.json.body.companyName }}\n\nRegister here:\n{{ $('Webhook').item.json.body.registrationLink }}\n\nDeadline: {{ $('Webhook').item.json.body.deadline }}\n\nPlease find the Job Description attached for reference:\n{{ $('Webhook').item.json.body.jdFileUrl }}\n\nRegards,\nPlacement Cell",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        672,
+        -640
+      ],
+      "id": "74579c04-2797-44c3-9ade-214e5b56ac4d",
+      "name": "Send a message",
+      "webhookId": "13a12c8f-9670-4c1c-acb0-5ec5f8c43add",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "mewaM0dmLgRvoKOw",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "15a3c28c-c32b-4293-b653-2dd46188f55d",
+              "name": "mail_sent",
+              "value": 1,
+              "type": "number"
+            },
+            {
+              "id": "24aa3502-f9d3-4bdf-b9a8-b309cf9fb0b0",
+              "name": "=email",
+              "value": "={{ $('Execute a SQL query').item.json.email }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        912,
+        -640
+      ],
+      "id": "e51b729b-2e05-4ce0-a850-a9a5b8bc663c",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "table": {
+          "__rl": true,
+          "value": "data",
+          "mode": "list",
+          "cachedResultName": "data"
+        },
+        "columnToMatchOn": "email",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.5,
+      "position": [
+        1168,
+        -640
+      ],
+      "id": "2a5fbb93-17e9-4bed-9c2a-a022971b82d6",
+      "name": "Update rows in a table",
+      "credentials": {
+        "mySql": {
+          "id": "VUji0vjylcn6cGAG",
+          "name": "MySQL account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const source = $('Webhook').first().json.body.source;\nconst companyName = $('Webhook').first().json.body.companyName;\nconst totalEmails = items.length;\nconst timestamp = new Date().toLocaleString();\n\nreturn [{\n  json: {\n    status: \"success\",\n    source: source,\n    company: companyName,\n    emailsSent: totalEmails,\n    executedAt: timestamp\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1392,
+        -624
+      ],
+      "id": "a93997be-7224-45a3-b453-a537c23f4d76",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1616,
+        -304
+      ],
+      "id": "a6984681-41f4-4f5d-a69c-74058ec9b2e4",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Webhook').item.json.body.source }}",
+                    "rightValue": "mysql",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "b5caa863-057a-437a-8295-440cc951fb7a"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "1982e424-9452-443b-8075-005ec60ac507",
+                    "leftValue": "={{ $('Webhook').item.json.body.source }}",
+                    "rightValue": "google",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        -448,
+        -368
+      ],
+      "id": "47d18160-de5c-47b9-b8c5-2f0829cc1d6a",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1iI9FCxu2Dmhf7Xa2nkQVgKj5lraBZESAJAVnbisDMQs/edit?gid=0#gid=0",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1iI9FCxu2Dmhf7Xa2nkQVgKj5lraBZESAJAVnbisDMQs/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        80,
+        -272
+      ],
+      "id": "8ca85e3a-f452-45df-84c4-569cf0e4e129",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "0m9MMpXMshu9lj0s",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Webhook').item.json.body.jdFileUrl }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        416,
+        -640
+      ],
+      "id": "476bf328-db53-4d9b-bff1-0188c20eef84",
+      "name": "Download JD"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Webhook').item.json.body.jdFileUrl }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        336,
+        -272
+      ],
+      "id": "307d0891-e3d3-4bf1-8f27-fa7bf40e1556",
+      "name": "Download JD1"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.Emails }}",
+        "subject": "={{ $('Webhook').item.json.body.subject }}",
+        "emailType": "text",
+        "message": "=Dear Students,\n\nFinal Placement Drive by {{ $('Webhook').item.json.body.companyName }}\n\nRegister here:\n{{ $('Webhook').item.json.body.registrationLink }}\n\nDeadline: {{ $('Webhook').item.json.body.deadline }}\n\nPlease find the Job Description attached for reference:\n{{ $('Webhook').item.json.body.jdFileUrl }}\n\nRegards,\nPlacement Cell",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        576,
+        -272
+      ],
+      "id": "10050e23-e92d-4d23-96df-5f536dbfc9cc",
+      "name": "Send a message1",
+      "webhookId": "13a12c8f-9670-4c1c-acb0-5ec5f8c43add",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "mewaM0dmLgRvoKOw",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const source = $('Webhook').first().json.body.source;\nconst companyName =$('Webhook').first().json.body.companyName;\nconst totalEmails = items.length;\nconst timestamp = new Date().toLocaleString();\n\nreturn [{\n  json: {\n    status: \"success\",\n    source: source,\n    company: companyName,\n    emailsSent: totalEmails,\n    executedAt: timestamp\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        848,
+        -272
+      ],
+      "id": "4954248b-4c6c-4aea-afff-bb7579e94bcb",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "{{ $('Webhook').item.json.body.sqlQuery }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.5,
+      "position": [
+        -96,
+        -640
+      ],
+      "id": "ca4b5794-74bd-44ba-bd54-0a85502f89a2",
+      "name": "Execute a SQL query",
+      "credentials": {
+        "mySql": {
+          "id": "VUji0vjylcn6cGAG",
+          "name": "MySQL account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const sql = $('Webhook').first().json.body.sqlQuery?.toLowerCase();\n\nif (!sql.startsWith(\"select\")) {\n  throw new Error(\"Only SELECT queries are allowed\");\n}\n\nreturn items;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        176,
+        -640
+      ],
+      "id": "948575b3-3d50-4114-bb36-1cdc7e9cdac6",
+      "name": "only select query"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Update rows in a table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update rows in a table": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Execute a SQL query",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download JD": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Download JD1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download JD1": {
+      "main": [
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute a SQL query": {
+      "main": [
+        [
+          {
+            "node": "only select query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "only select query": {
+      "main": [
+        [
+          {
+            "node": "Download JD",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "51e0cd66-6bcd-4349-a950-1582007e6538",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "5a5d7c64389deed06c040ce17ed22756706cdf71ef346ee16aa3bc7c71a6a08b"
+  },
+  "id": "VlPhLP7kl7efEaXC",
+  "tags": []
+}
